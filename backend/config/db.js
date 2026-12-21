@@ -1,20 +1,24 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-const useSsl = process.env.DB_SSL === 'true' || Boolean(process.env.DATABASE_URL);
+const hasDatabaseUrl = Boolean(process.env.DATABASE_URL);
+const useSsl =
+  hasDatabaseUrl ||
+  process.env.DB_SSL === 'true' ||
+  process.env.NODE_ENV === 'production';
 
 const pool = new Pool(
-  process.env.DATABASE_URL
+  hasDatabaseUrl
     ? {
         connectionString: process.env.DATABASE_URL,
         ssl: { rejectUnauthorized: false }
       }
     : {
-        host: process.env.DB_HOST,
+        host: process.env.DB_HOST || 'localhost',
         port: Number(process.env.DB_PORT || 5432),
-        user: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME,
+        user: process.env.DB_USER || 'postgres',
+        password: process.env.DB_PASSWORD || '',
+        database: process.env.DB_NAME || 'work_on_time',
         ssl: useSsl ? { rejectUnauthorized: false } : false
       }
 );

@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
@@ -9,29 +10,35 @@ const errorHandler = require('./middlewares/errorHandler');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const allowedOrigins = (process.env.CORS_ORIGIN || 'http://127.0.0.1:5500,http://localhost:5500')
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
-  .map((origin) => origin.trim());
+  .map((o) => o.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(new Error('Origin tidak diizinkan oleh CORS.'));
+      return callback(new Error('Origin tidak diizinkan oleh CORS'));
     }
   })
 );
 
 app.use(express.json());
 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({ success: true, message: 'Server Work On Time berjalan.' });
-});
+// Sajikan folder frontend dari Express agar 1 URL Railway melayani UI & API
+const frontendDir = path.join(__dirname, '..', 'frontend');
+app.use(express.static(frontendDir));
 
 app.use('/api/tasks', taskRoutes);
 app.use('/api/categories', categoryRoutes);
+
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api')) return next();
+  res.sendFile(path.join(frontendDir, 'index.html'));
+});
 
 app.use(errorHandler);
 

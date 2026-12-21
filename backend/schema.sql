@@ -20,8 +20,6 @@ CREATE TABLE IF NOT EXISTS tasks (
     CHECK (buffer_date IS NULL OR due_date IS NULL OR buffer_date <= due_date)
 );
 
-INSERT INTO categories (name) VALUES
-  ('Kuliah'),
-  ('Kerja'),
-  ('Pribadi')
-ON CONFLICT (name) DO NOTHING;
+INSERT INTO categories (name) VALUES ('Kuliah') ON CONFLICT (name) DO NOTHING;
+INSERT INTO categories (name) VALUES ('Kerja') ON CONFLICT (name) DO NOTHING;
+INSERT INTO categories (name) VALUES ('Pribadi') ON CONFLICT (name) DO NOTHING;
