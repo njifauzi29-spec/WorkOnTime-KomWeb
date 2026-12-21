@@ -29,9 +29,8 @@ app.use(
 
 app.use(express.json());
 const candidateFrontendDirs = [
-  path.join(__dirname, '..', 'frontend'),
-  path.join(process.cwd(), 'frontend'),
-  path.join(process.cwd(), '..', 'frontend')
+  path.join(__dirname, 'public'),
+  path.join(__dirname, '..', 'frontend')
 ];
 
 const frontendDir =
