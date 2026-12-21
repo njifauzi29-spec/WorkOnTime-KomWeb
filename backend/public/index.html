@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work On Time — Workspace Kanban</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-badge">WOT</div>
+        <div>
+          <h1>Work On Time</h1>
+          <p class="subtitle">Buffer Deadline Kanban</p>
+        </div>
+      </div>
+
+      <button id="btnOpenCreate" type="button" class="btn btn-primary btn-block">
+        + Tambah Tugas Baru
+      </button>
+
+      <section class="spotlight-card" aria-label="Tugas paling mendesak">
+        <div class="spotlight-top">
+          <span class="spotlight-label">Prioritas Tenggat Terdekat</span>
+          <span id="spotlightBadge" class="spotlight-pill">Aman</span>
+        </div>
+        <h2 id="spotlightTitle" class="spotlight-title">Belum ada tugas aktif</h2>
+        <p id="spotlightMeta" class="spotlight-meta">Tambahkan tugas untuk mulai memantau buffer deadline.</p>
+      </section>
+
+      <section class="mini-stats" aria-label="Ringkasan tugas">
+        <div class="mini-stat">
+          <span class="mini-stat-val" id="statTotal">0</span>
+          <span class="mini-stat-lbl">Total</span>
+        </div>
+        <div class="mini-stat urgent">
+          <span class="mini-stat-val" id="statUrgent">0</span>
+          <span class="mini-stat-lbl">Mendesak</span>
+        </div>
+        <div class="mini-stat done">
+          <span class="mini-stat-val" id="statDone">0</span>
+          <span class="mini-stat-lbl">Selesai</span>
+        </div>
+      </section>
+
+      <section class="sidebar-filter" aria-label="Filter tugas">
+        <h3>Filter Papan</h3>
+        <div class="filter-group">
+          <label for="filterCategory">Kategori</label>
+          <select id="filterCategory">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterPriority">Prioritas</label>
+          <select id="filterPriority">
+            <option value="">Semua Prioritas</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <button id="btnResetFilter" type="button" class="btn btn-secondary btn-block">
+          Reset Filter
+        </button>
+      </section>
+    </aside>
+
+    <main class="workspace-main">
+      <header class="workspace-header">
+        <div>
+          <h2>Papan Tugas Aktif</h2>
+          <p>Kartu diurutkan otomatis dari tenggat buffer / due date paling dekat</p>
+        </div>
+        <div class="legend-pills">
+          <span class="legend-item critical"><i class="dot"></i> Masuk Buffer / H-1</span>
+          <span class="legend-item warning"><i class="dot"></i> H-2 Buffer</span>
+          <span class="legend-item normal"><i class="dot"></i> Terjadwal</span>
+        </div>
+      </header>
+
+      <div id="feedbackBanner" class="feedback-banner hidden" role="alert"></div>
+
+      <section class="kanban-board" aria-label="Papan Kanban">
+        <div class="kanban-column column-todo" data-status="todo">
+          <div class="column-header">
+            <div class="col-title-wrap">
+              <span class="col-dot dot-todo"></span>
+              <h3>To Do</h3>
+            </div>
+            <span class="count-badge" id="count-todo">0</span>
+          </div>
+          <div class="task-list" id="list-todo"></div>
+        </div>
+
+        <div class="kanban-column column-in_progress" data-status="in_progress">
+          <div class="column-header">
+            <div class="col-title-wrap">
+              <span class="col-dot dot-progress"></span>
+              <h3>In Progress</h3>
+            </div>
+            <span class="count-badge" id="count-in_progress">0</span>
+          </div>
+          <div class="task-list" id="list-in_progress"></div>
+        </div>
+
+        <div class="kanban-column column-done" data-status="done">
+          <div class="column-header">
+            <div class="col-title-wrap">
+              <span class="col-dot dot-done"></span>
+              <h3>Done</h3>
+            </div>
+            <div class="col-header-right">
+              <button id="btnClearDone" type="button" class="btn-clear-done hidden">Hapus Semua</button>
+              <span class="count-badge" id="count-done">0</span>
+            </div>
+          </div>
+          <div class="task-list" id="list-done"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="taskModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Tambah Tugas Baru</h2>
+        <button type="button" id="btnCloseTaskModal" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId" />
+
+        <div class="form-group">
+          <label for="taskTitle">Judul Tugas *</label>
+          <input type="text" id="taskTitle" placeholder="Contoh: Selesaikan laporan UAS" required />
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription">Deskripsi</label>
+          <textarea id="taskDescription" rows="3" placeholder="Catatan singkat atau detail pengerjaan..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskCategory">Kategori</label>
+            <select id="taskCategory">
+              <option value="">Tanpa Kategori</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskPriority">Prioritas</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskBufferDate">Buffer Date (Target Lebih Awal)</label>
+            <input type="date" id="taskBufferDate" />
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueDate">Due Date (Tenggat Asli)</label>
+            <input type="date" id="taskDueDate" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskStatus">Status Kolom</label>
+          <select id="taskStatus">
+            <option value="todo">To Do</option>
+            <option value="in_progress">In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+
+        <p id="formError" class="form-error hidden"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelTaskModal" class="btn btn-secondary">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Tugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-box modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Hapus Tugas</h2>
+        <button type="button" id="btnCloseDeleteModal" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="delete-text">Yakin ingin menghapus tugas <strong id="deleteTaskTitle"></strong>?</p>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelDelete" class="btn btn-secondary">Batal</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
