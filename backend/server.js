@@ -28,8 +28,16 @@ app.use(
 );
 
 app.use(express.json());
+const candidateFrontendDirs = [
+  path.join(__dirname, '..', 'frontend'),
+  path.join(process.cwd(), 'frontend'),
+  path.join(process.cwd(), '..', 'frontend')
+];
 
-// Sajikan folder frontend dari Express agar 1 URL Railway melayani UI & API
+const frontendDir =
+  candidateFrontendDirs.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) ||
+  candidateFrontendDirs[0];
+
 app.use(express.static(frontendDir));
 
 app.use('/api/tasks', taskRoutes);
@@ -45,15 +53,3 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
 });
-
-const fs = require('fs');
-
-const candidateFrontendDirs = [
-  path.join(__dirname, '..', 'frontend'),
-  path.join(process.cwd(), 'frontend'),
-  path.join(process.cwd(), '..', 'frontend')
-];
-
-const frontendDir =
-  candidateFrontendDirs.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) ||
-  candidateFrontendDirs[0];
