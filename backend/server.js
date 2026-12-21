@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const fs = require('fs');
 require('dotenv').config();
 
 const taskRoutes = require('./routes/taskRoutes');
@@ -29,7 +30,6 @@ app.use(
 app.use(express.json());
 
 // Sajikan folder frontend dari Express agar 1 URL Railway melayani UI & API
-const frontendDir = path.join(__dirname, '..', 'frontend');
 app.use(express.static(frontendDir));
 
 app.use('/api/tasks', taskRoutes);
