@@ -45,3 +45,15 @@ app.use(errorHandler);
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
 });
+
+const fs = require('fs');
+
+const candidateFrontendDirs = [
+  path.join(__dirname, '..', 'frontend'),
+  path.join(process.cwd(), 'frontend'),
+  path.join(process.cwd(), '..', 'frontend')
+];
+
+const frontendDir =
+  candidateFrontendDirs.find((dir) => fs.existsSync(path.join(dir, 'index.html'))) ||
+  candidateFrontendDirs[0];
