@@ -49,6 +49,18 @@ app.get('*', (req, res, next) => {
 
 app.use(errorHandler);
 
+app.get('/api', (req, res) => {
+  res.status(200).json({
+    success: true,
+    status: 'API running',
+    service: 'Work On Time Backend REST API',
+    endpoints: {
+      tasks: '/api/tasks',
+      taskById: '/api/tasks/:id'
+    }
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
 });
